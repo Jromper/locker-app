@@ -4,5 +4,10 @@ backend/audio/*.mp3
 backend/audio/*.txt
 bot/lavalink/logs/
 bot/lavalink/*.log
+bot/lavalink/*.jar
+bot/lavalink/Lavalink.jar
+bot/config.json
 bot/debug.log
 *.log
+server_err.txt
+server_out.txt
