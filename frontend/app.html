@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LockeR - Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top-header">
+    <div class="header-inner">
+      <a class="logo" href="index.html">Locke<span>R</span></a>
+      <nav>
+        <div class="user-dropdown-wrap">
+          <button class="user-btn" id="user-btn"><span class="user-info" id="user-name"></span> ▾</button>
+          <div class="user-dropdown" id="user-dropdown">
+            <button data-action="edit">Editar cuenta</button>
+            <button data-action="logout">Cerrar sesión</button>
+            <button data-action="delete">Eliminar cuenta</button>
+          </div>
+        </div>
+        <button id="dark-toggle" title="Cambiar tema"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/338.png" alt="Tema"></button>
+        <a href="config.html">Config</a>
+        <button id="info-btn" title="Información del bot">ℹ️</button>
+      </nav>
+    </div>
+  </header>
+
+  <main><div class="container">
+    <nav class="tabs">
+      <button class="tab active" data-tab="grupos">Grupos</button>
+      <button class="tab" data-tab="participantes">Participantes</button>
+      <button class="tab" data-tab="eventos">Eventos</button>
+      <button class="tab" data-tab="timer">Timer</button>
+      <button class="tab" data-tab="historial">Historial</button>
+    </nav>
+
+    <div id="tab-grupos" class="tab-content active">
+      <div class="section">
+        <h2>Crear Grupo</h2>
+        <form id="grupo-form" class="inline-form">
+          <input id="grupo-nombre" placeholder="Nombre del grupo">
+          <input id="grupo-desc" placeholder="Descripción (opcional)">
+          <button class="btn primary">Crear Grupo</button>
+        </form>
+        <table id="grupos-table">
+          <thead><tr><th>Nombre</th><th>Descripción</th><th>Miembros</th><th>Acciones</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-participantes" class="tab-content">
+      <div class="section">
+        <h2>Participantes</h2>
+        <div class="filter-bar"><select id="participante-grupo-filter"><option value="">Selecciona un grupo</option></select></div>
+        <form id="participante-form" class="inline-form">
+          <input type="hidden" id="participante-grupo-id">
+          <input id="participante-nombre" placeholder="Nombre del participante">
+          <button class="btn primary">Añadir</button>
+        </form>
+        <table id="participantes-table">
+          <thead><tr><th>Nombre</th><th>Estado</th><th>Eventos</th><th>Probabilidad</th><th>Pokémon</th><th>Acciones</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-eventos" class="tab-content">
+      <div class="section">
+        <h2>Eventos</h2>
+        <div class="filter-bar"><select id="evento-grupo-filter"><option value="">Selecciona un grupo</option></select></div>
+        <form id="evento-form" class="inline-form">
+          <input type="hidden" id="evento-grupo-id">
+          <input id="evento-nombre" placeholder="Nombre del evento">
+          <input id="evento-desc" placeholder="Descripción">
+          <select id="evento-tipo"><option value="positivo">Positivo</option><option value="negativo">Negativo</option><option value="neutral">Neutral</option></select>
+          <input id="evento-prob" type="number" step="0.01" placeholder="Probabilidad">
+          <button class="btn primary">Crear Evento</button>
+        </form>
+        <table id="eventos-table">
+          <thead><tr><th>Nombre</th><th>Descripción</th><th>Tipo</th><th>Probabilidad</th><th>Activo</th><th>Acciones</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-timer" class="tab-content">
+      <div class="section">
+        <h2>Control del Timer</h2>
+        <div class="filter-bar">
+          <select id="timer-grupo"><option value="">Selecciona un grupo</option></select>
+          <div style="font-weight:700;margin-left:auto;font-family:'Press Start 2P',monospace;font-size:13px;" id="bot-status">Bot: Desconectado</div>
+        </div>
+        <div class="timer-controls">
+          <div id="timer-status" class="timer-status detenido">Temporizador: Detenido</div>
+          <div class="form-group">
+            <label>Intervalo (segundos):</label>
+            <input type="number" id="timer-intervalo" value="300" min="10" step="10">
+          </div>
+          <div class="form-group" style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button id="timer-start" class="btn primary">Iniciar Temporizador</button>
+            <button id="timer-stop" class="btn danger">Detener Temporizador</button>
+            <button id="timer-trigger-now" class="btn secondary">Disparar Evento Ahora</button>
+            <label class="toggle-switch admin-only" title="Encender/Apagar bot">
+              <input type="checkbox" id="bot-toggle">
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Bot</span>
+            </label>
+            </div>
+          </div>
+          <div id="ultimo-evento" class="ultimo-evento"><h3>Último Evento</h3></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-historial" class="tab-content">
+      <div class="section">
+        <h2>Historial de Eventos</h2>
+        <div class="filter-bar">
+          <select id="historial-grupo-filter"><option value="">Selecciona un grupo</option></select>
+          <button id="historial-vaciar" class="btn danger" style="margin-left:auto;">Vaciar Historial</button>
+        </div>
+        <div id="historial-lista"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="edit-modal">
+    <div class="modal-content">
+      <button class="modal-close" id="edit-modal-close">✕</button>
+      <h2>Editar cuenta</h2>
+      <form id="edit-form">
+        <div class="form-group">
+          <label>Nombre de usuario</label>
+          <input type="text" id="edit-username" required>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="edit-email" required>
+        </div>
+        <div class="form-group">
+          <label>Nueva contraseña (dejar vacío para no cambiar)</label>
+          <input type="password" id="edit-password">
+        </div>
+        <div class="form-group">
+          <label>Contraseña actual <small>(requerida para cambiar email o contraseña)</small></label>
+          <input type="password" id="edit-current-password" required>
+        </div>
+        <div class="form-group" style="display:flex;gap:10px;">
+          <button type="submit" class="btn primary">Guardar</button>
+          <button type="button" class="btn secondary modal-cancel" id="edit-cancel">Cancelar</button>
+        </div>
+        <p id="edit-error" style="color:#e74c3c;display:none;"></p>
+        <p id="edit-success" style="color:#2ecc71;display:none;"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="delete-modal">
+    <div class="modal-content">
+      <button class="modal-close" id="delete-modal-close">✕</button>
+      <h2>Eliminar cuenta</h2>
+      <p>Esta acción es irreversible. Todos tus grupos, participantes, eventos e historial serán eliminados.</p>
+      <div class="form-group">
+        <label>Escribe <strong>ELIMINAR</strong> para confirmar:</label>
+        <input type="text" id="delete-captcha" placeholder="ELIMINAR">
+      </div>
+      <div class="form-group" style="display:flex;gap:10px;">
+        <button class="btn danger" id="delete-confirm" disabled>Eliminar cuenta</button>
+        <button class="btn secondary modal-cancel" id="delete-cancel">Cancelar</button>
+      </div>
+      <p id="delete-error" style="color:#e74c3c;display:none;"></p>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="info-modal">
+    <div class="modal-content">
+      <button class="modal-close" id="info-modal-close">✕</button>
+      <h2>Información del Bot</h2>
+      <p><strong>¿Cómo funciona el bot con varios usuarios?</strong></p>
+      <ul>
+        <li>Cada usuario debe tener su <strong>propio servidor de Discord</strong> para evitar conflictos.</li>
+        <li>Si dos usuarios comparten el mismo servidor, el bot <strong>solo puede estar en un canal de voz a la vez</strong>. Se recomienda usar el mismo canal de voz si compartís servidor.</li>
+        <li>El temporizador es <strong>por usuario</strong>: cada uno puede iniciar/detener el suyo independientemente.</li>
+        <li>Cada usuario configura sus propios canales desde <a href="config.html">Config</a>.</li>
+        <li>Para invitar el bot a tu servidor usa <a href="https://discord.com/oauth2/authorize?client_id=1523705678110265404&permissions=8&scope=bot" target="_blank">este enlace</a>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    let currentUser = null;
+
+    function modalShow(id) { document.getElementById(id).classList.add('show'); }
+    function modalHide(id) { document.getElementById(id).classList.remove('show'); }
+
+    function setupModal(id) {
+      const el = document.getElementById(id);
+      const close = document.getElementById(id.replace('modal', 'modal-close'));
+      if (close) close.addEventListener('click', () => modalHide(id));
+      el.addEventListener('click', (e) => { if (e.target === e.currentTarget) modalHide(id); });
+    }
+
+    setupModal('info-modal');
+    setupModal('edit-modal');
+    setupModal('delete-modal');
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.show').forEach(m => m.classList.remove('show'));
+      }
+    });
+
+    // User dropdown
+    const userBtn = document.getElementById('user-btn');
+    const userDropdown = document.getElementById('user-dropdown');
+    userBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      userDropdown.classList.toggle('show');
+    });
+    document.addEventListener('click', () => userDropdown.classList.remove('show'));
+
+    userDropdown.addEventListener('click', (e) => {
+      const action = e.target.dataset.action;
+      if (!action) return;
+      userDropdown.classList.remove('show');
+      if (action === 'logout') {
+        fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).then(() => { window.location.href = '/'; });
+      } else if (action === 'edit') {
+        document.getElementById('edit-username').value = currentUser?.username || '';
+        document.getElementById('edit-email').value = currentUser?.email || '';
+        document.getElementById('edit-password').value = '';
+        document.getElementById('edit-current-password').value = '';
+        document.getElementById('edit-error').style.display = 'none';
+        document.getElementById('edit-success').style.display = 'none';
+        modalShow('edit-modal');
+      } else if (action === 'delete') {
+        document.getElementById('delete-captcha').value = '';
+        document.getElementById('delete-confirm').disabled = true;
+        document.getElementById('delete-error').style.display = 'none';
+        modalShow('delete-modal');
+      }
+    });
+
+    // Edit account
+    document.getElementById('edit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('edit-error');
+      const okEl = document.getElementById('edit-success');
+      errEl.style.display = 'none';
+      okEl.style.display = 'none';
+      try {
+        const res = await API.put('/auth/me', {
+          username: document.getElementById('edit-username').value,
+          email: document.getElementById('edit-email').value,
+          password: document.getElementById('edit-password').value || undefined,
+          current_password: document.getElementById('edit-current-password').value
+        });
+        okEl.textContent = res.message;
+        okEl.style.display = '';
+        currentUser.username = res.username;
+        currentUser.email = res.email;
+        document.getElementById('user-name').textContent = res.username;
+        setTimeout(() => modalHide('edit-modal'), 1500);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.style.display = '';
+      }
+    });
+    document.getElementById('edit-cancel').addEventListener('click', () => modalHide('edit-modal'));
+
+    // Delete account
+    document.getElementById('delete-captcha').addEventListener('input', (e) => {
+      document.getElementById('delete-confirm').disabled = e.target.value !== 'ELIMINAR';
+    });
+    document.getElementById('delete-confirm').addEventListener('click', async () => {
+      const errEl = document.getElementById('delete-error');
+      errEl.style.display = 'none';
+      try {
+        await API.delete('/auth/me', { captcha: document.getElementById('delete-captcha').value });
+        window.location.href = '/';
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.style.display = '';
+      }
+    });
+    document.getElementById('delete-cancel').addEventListener('click', () => modalHide('delete-modal'));
+
+    // Init
+    API.init().then(user => {
+      currentUser = user;
+      if (user && user.username) document.getElementById('user-name').textContent = user.username;
+    }).catch(() => {});
+    document.getElementById('info-btn').addEventListener('click', () => modalShow('info-modal'));
+  </script>
+  <script src="js/app.js"></script>
+  <script src="js/groups.js"></script>
+  <script src="js/participants.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/history.js"></script>
+  <script>const dt=document.getElementById('dark-toggle'),di=dt&&dt.querySelector('img');if(localStorage.getItem('dark')==='1'){document.body.classList.add('dark-mode');document.documentElement.style.backgroundColor='#0a0a0f';if(di)di.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/337.png'}dt&&dt.addEventListener('click',()=>{const g=!document.body.classList.contains('dark-mode');dt.style.setProperty('--glow',g?'#4a2a68':'#d4c5a9');dt.style.setProperty('--glow2',g?'rgba(74,42,104,0.6)':'rgba(212,197,169,0.6)');dt.style.setProperty('--glow3',g?'rgba(74,42,104,0.2)':'rgba(212,197,169,0.2)');document.body.classList.add('theme-changing');dt.classList.remove('glow');void dt.offsetWidth;dt.classList.add('glow');if(di)di.style.opacity='0';document.body.classList.toggle('dark-mode');const d=document.body.classList.contains('dark-mode');localStorage.setItem('dark',d?'1':'0');document.documentElement.style.backgroundColor=d?'#0a0a0f':'#f5f0e1';dt.addEventListener('animationend',()=>{dt.classList.remove('glow');document.body.classList.remove('theme-changing');if(di){di.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+(d?'337':'338')+'.png';di.style.opacity='1';}},{once:true});});</script>
+  <script src="js/sound.js"></script>
+  <script>window.addEventListener('pageshow',e=>{if(e.persisted){document.body.classList.remove('page-load','page-out');void document.body.offsetWidth;document.body.classList.add('page-load')}});document.body.classList.add('page-load');</script>
+  <script>document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||a.target==='_blank'||a.hostname!==location.hostname||e.ctrlKey||e.metaKey||e.button!==0)return;const m=document.querySelector('main');if(!m)return;e.preventDefault();document.documentElement.style.backgroundColor=document.body.classList.contains('dark-mode')?'#0a0a0f':'#f5f0e1';document.body.classList.remove('page-load');document.body.classList.add('page-out');m.addEventListener('animationend',()=>{sessionStorage.setItem('internalNav','1');location.href=a.href},{once:true})});</script>
+  <div class="footer">Hecho por: Jesús Romero P&eacute;rez &copy; 2026</div></main>
+</body>
+</html>

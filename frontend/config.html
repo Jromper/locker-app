@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configuración - LockeR</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top-header">
+    <div class="header-inner">
+      <a class="logo" href="index.html">Locke<span>R</span></a>
+      <nav>
+        <span class="user-info" id="user-name"></span>
+        <button id="dark-toggle" title="Cambiar tema"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/338.png" alt="Tema"></button>
+        <a href="app.html">Dashboard</a>
+        <button id="logout-btn">Salir</button>
+      </nav>
+    </div>
+  </header>
+
+  <main><div class="container">
+    <div class="config-form">
+      <h1>Configuración del Bot</h1>
+      <p class="sub">Configura los canales de Discord para tu Nuzlocke. El bot ya está creado, solo tienes que <strong>invitarlo a tu servidor</strong> y poner los IDs de tus canales.</p>
+
+      <div class="form-group">
+        <label>1. Invita el bot a tu servidor</label>
+        <a class="btn primary" href="https://discord.com/oauth2/authorize?client_id=1523705678110265404&permissions=8&scope=bot" target="_blank" style="display:inline-block;text-decoration:none;font-size:14px;text-align:center;">Invitarlo a Discord</a>
+        <div class="hint">Abre el enlace, selecciona tu servidor y da permisos de administrador.</div>
+      </div>
+
+      <div class="form-group">
+        <label>2. ID del Servidor (Guild ID)</label>
+        <input type="text" id="guild_id" placeholder="1132648963313504267">
+        <div class="hint">Botón derecho sobre el servidor → Copiar ID (actívalo antes en Ajustes > Avanzado)</div>
+      </div>
+      <div class="form-group">
+        <label>3. ID del Canal de Voz</label>
+        <input type="text" id="voice_channel_id" placeholder="1132648963808436256">
+        <div class="hint">Botón derecho sobre el canal de voz → Copiar ID</div>
+      </div>
+      <div class="form-group">
+        <label>4. ID del Canal de Texto</label>
+        <input type="text" id="text_channel_id" placeholder="1132648963313504270">
+        <div class="hint">Canal donde el bot enviará los mensajes de evento</div>
+      </div>
+      <div class="form-group">
+        <label>5. ID del Grupo (LockeR)</label>
+        <input type="text" id="grupo_id" placeholder="3">
+        <div class="hint">ID del grupo creado en la pestaña Grupos</div>
+      </div>
+
+      <div id="msg" class="msg"></div>
+      <button class="btn primary" onclick="guardar()">Guardar Configuración</button>
+      <button class="btn secondary" style="margin-left:8px;" onclick="location.href='/app'">Volver</button>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+      window.location.href = '/';
+    });
+
+    API.init().then(user => {
+      if (user) {
+        if (user.username) document.getElementById('user-name').textContent = user.username;
+        document.getElementById('guild_id').value = user.guild_id || '';
+        document.getElementById('voice_channel_id').value = user.voice_channel_id || '';
+        document.getElementById('text_channel_id').value = user.text_channel_id || '';
+        document.getElementById('grupo_id').value = user.grupo_id || '';
+      }
+    }).catch(() => {});
+
+    async function guardar() {
+      const msg = document.getElementById('msg');
+      msg.className = 'msg';
+      try {
+        const data = await API.put('/auth/config', {
+          guild_id: document.getElementById('guild_id').value,
+          voice_channel_id: document.getElementById('voice_channel_id').value,
+          text_channel_id: document.getElementById('text_channel_id').value,
+          grupo_id: document.getElementById('grupo_id').value
+        });
+        msg.textContent = 'Configuración guardada correctamente';
+        msg.className = 'msg ok';
+      } catch (e) { msg.textContent = e.message || 'Error de conexión'; msg.className = 'msg err'; }
+    }
+  </script>
+  <script>const dt=document.getElementById('dark-toggle'),di=dt&&dt.querySelector('img');if(localStorage.getItem('dark')==='1'){document.body.classList.add('dark-mode');document.documentElement.style.backgroundColor='#0a0a0f';if(di)di.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/337.png'}dt&&dt.addEventListener('click',()=>{const g=!document.body.classList.contains('dark-mode');dt.style.setProperty('--glow',g?'#4a2a68':'#d4c5a9');dt.style.setProperty('--glow2',g?'rgba(74,42,104,0.6)':'rgba(212,197,169,0.6)');dt.style.setProperty('--glow3',g?'rgba(74,42,104,0.2)':'rgba(212,197,169,0.2)');document.body.classList.add('theme-changing');dt.classList.remove('glow');void dt.offsetWidth;dt.classList.add('glow');if(di)di.style.opacity='0';document.body.classList.toggle('dark-mode');const d=document.body.classList.contains('dark-mode');localStorage.setItem('dark',d?'1':'0');document.documentElement.style.backgroundColor=d?'#0a0a0f':'#f5f0e1';dt.addEventListener('animationend',()=>{dt.classList.remove('glow');document.body.classList.remove('theme-changing');if(di){di.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+(d?'337':'338')+'.png';di.style.opacity='1';}},{once:true});});</script>
+  <script src="js/sound.js"></script>
+  <script>window.addEventListener('pageshow',e=>{if(e.persisted){document.body.classList.remove('page-load','page-out');void document.body.offsetWidth;document.body.classList.add('page-load')}});document.body.classList.add('page-load');</script>
+  <script>document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||a.target==='_blank'||a.hostname!==location.hostname||e.ctrlKey||e.metaKey||e.button!==0)return;const m=document.querySelector('main');if(!m)return;e.preventDefault();document.documentElement.style.backgroundColor=document.body.classList.contains('dark-mode')?'#0a0a0f':'#f5f0e1';document.body.classList.remove('page-load');document.body.classList.add('page-out');m.addEventListener('animationend',()=>{sessionStorage.setItem('internalNav','1');location.href=a.href},{once:true})});</script>
+  <div class="footer">Hecho por: Jesús Romero P&eacute;rez &copy; 2026</div></main>
+</body>
+</html>

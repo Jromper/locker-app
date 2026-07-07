@@ -1,0 +1,17 @@
+{
+  "name": "locker-bot",
+  "version": "1.0.0",
+  "description": "Discord Bot para LockeR - Pokemon Locke Random Events",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js"
+  },
+  "dependencies": {
+    "axios": "^1.18.1",
+    "discord.js": "^14.26.4",
+    "gtts": "^0.2.1",
+    "lavalink-client": "^2.10.3",
+    "mysql2": "^3.22.6",
+    "node-edge-tts": "^1.2.10"
+  }
+}

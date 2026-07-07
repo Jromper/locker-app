@@ -1,0 +1,9 @@
+node_modules
+.git
+*.log
+.env
+backend/audio/*.mp3
+backend/audio/*.txt
+bot/lavalink/logs
+bot/lavalink/*.log
+bot/debug.log

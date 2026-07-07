@@ -1,0 +1,50 @@
+services:
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-locker_db}
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    ports:
+      - "3306:3306"
+    restart: unless-stopped
+
+  lavalink:
+    build:
+      context: ./bot/lavalink
+      dockerfile: Dockerfile
+    environment:
+      LAVALINK_PASSWORD: ${LAVALINK_PASSWORD:-locker_pass}
+    ports:
+      - "2333:2333"
+    restart: unless-stopped
+
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DISCORD_TOKEN: ${DISCORD_TOKEN:?Se necesita DISCORD_TOKEN en .env}
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASS: ""
+      DB_NAME: ${DB_NAME:-locker_db}
+      LAVALINK_HOST: lavalink
+      LAVALINK_PASS: ${LAVALINK_PASSWORD:-locker_pass}
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASS: ${SMTP_PASS}
+      SMTP_FROM: ${SMTP_FROM:-"LockeR <lockerrandomevent@gmail.com>"}
+      INTERNAL_KEY: ${INTERNAL_KEY:-locker_internal_dev_2024}
+      COOKIE_SECRET: ${COOKIE_SECRET:-locker_cookie_secret}
+      JWT_SECRET: ${JWT_SECRET:-locker_secret_dev_2024}
+    depends_on:
+      - mysql
+      - lavalink
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
