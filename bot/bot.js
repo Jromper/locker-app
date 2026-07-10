@@ -217,6 +217,7 @@ async function triggerEvent(userId) {
 }
 
 function startTimer(userId, intervaloMs) {
+  userId = String(userId);
   if (timers.has(userId)) clearInterval(timers.get(userId));
   const id = setInterval(() => triggerEvent(userId), intervaloMs || 300000);
   timers.set(userId, id);
@@ -224,6 +225,7 @@ function startTimer(userId, intervaloMs) {
 }
 
 function stopTimer(userId) {
+  userId = String(userId);
   if (timers.has(userId)) {
     clearInterval(timers.get(userId));
     timers.delete(userId);
