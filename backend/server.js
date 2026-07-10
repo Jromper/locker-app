@@ -23,6 +23,7 @@ const INTERNAL_KEY = process.env.INTERNAL_KEY || 'locker_internal_dev_2024';
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors({ origin: true, credentials: true }));
 app.use(cookieParser(process.env.COOKIE_SECRET || 'locker_cookie_secret'));
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '10kb' }));
 
 const limiter = rateLimit({
