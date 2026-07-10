@@ -32,7 +32,6 @@
       <button class="tab" data-tab="participantes">Participantes</button>
       <button class="tab" data-tab="eventos">Eventos</button>
       <button class="tab" data-tab="timer">Timer</button>
-      <button class="tab" data-tab="historial">Historial</button>
     </nav>
 
     <div id="tab-grupos" class="tab-content active">
@@ -43,10 +42,10 @@
           <input id="grupo-desc" placeholder="Descripción (opcional)">
           <button class="btn primary">Crear Grupo</button>
         </form>
-        <table id="grupos-table">
+        <div class="table-scroll"><table id="grupos-table">
           <thead><tr><th>Nombre</th><th>Descripción</th><th>Miembros</th><th>Acciones</th></tr></thead>
           <tbody></tbody>
-        </table>
+        </table></div>
       </div>
     </div>
 
@@ -59,10 +58,10 @@
           <input id="participante-nombre" placeholder="Nombre del participante">
           <button class="btn primary">Añadir</button>
         </form>
-        <table id="participantes-table">
+        <div class="table-scroll"><table id="participantes-table">
           <thead><tr><th>Nombre</th><th>Estado</th><th>Eventos</th><th>Probabilidad</th><th>Pokémon</th><th>Acciones</th></tr></thead>
           <tbody></tbody>
-        </table>
+        </table></div>
       </div>
     </div>
 
@@ -78,10 +77,10 @@
           <input id="evento-prob" type="number" step="0.01" placeholder="Probabilidad">
           <button class="btn primary">Crear Evento</button>
         </form>
-        <table id="eventos-table">
+        <div class="table-scroll"><table id="eventos-table">
           <thead><tr><th>Nombre</th><th>Descripción</th><th>Tipo</th><th>Probabilidad</th><th>Activo</th><th>Acciones</th></tr></thead>
           <tbody></tbody>
-        </table>
+        </table></div>
       </div>
     </div>
 
@@ -114,16 +113,6 @@
       </div>
     </div>
 
-    <div id="tab-historial" class="tab-content">
-      <div class="section">
-        <h2>Historial de Eventos</h2>
-        <div class="filter-bar">
-          <select id="historial-grupo-filter"><option value="">Selecciona un grupo</option></select>
-          <button id="historial-vaciar" class="btn danger" style="margin-left:auto;">Vaciar Historial</button>
-        </div>
-        <div id="historial-lista"></div>
-      </div>
-    </div>
   </div>
 
   <div class="modal-overlay" id="edit-modal">
@@ -300,7 +289,6 @@
   <script src="js/participants.js"></script>
   <script src="js/events.js"></script>
   <script src="js/timer.js"></script>
-  <script src="js/history.js"></script>
   <script>const dt=document.getElementById('dark-toggle'),di=dt&&dt.querySelector('img');if(localStorage.getItem('dark')==='1'){document.body.classList.add('dark-mode');document.documentElement.style.backgroundColor='#0a0a0f';if(di)di.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/337.png'}dt&&dt.addEventListener('click',()=>{const g=!document.body.classList.contains('dark-mode');dt.style.setProperty('--glow',g?'#4a2a68':'#d4c5a9');dt.style.setProperty('--glow2',g?'rgba(74,42,104,0.6)':'rgba(212,197,169,0.6)');dt.style.setProperty('--glow3',g?'rgba(74,42,104,0.2)':'rgba(212,197,169,0.2)');document.body.classList.add('theme-changing');dt.classList.remove('glow');void dt.offsetWidth;dt.classList.add('glow');if(di)di.style.opacity='0';document.body.classList.toggle('dark-mode');const d=document.body.classList.contains('dark-mode');localStorage.setItem('dark',d?'1':'0');document.documentElement.style.backgroundColor=d?'#0a0a0f':'#f5f0e1';dt.addEventListener('animationend',()=>{dt.classList.remove('glow');document.body.classList.remove('theme-changing');if(di){di.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+(d?'337':'338')+'.png';di.style.opacity='1';}},{once:true});});</script>
   <script src="js/sound.js"></script>
   <script>window.addEventListener('pageshow',e=>{if(e.persisted){document.body.classList.remove('page-load','page-out');void document.body.offsetWidth;document.body.classList.add('page-load')}});document.body.classList.add('page-load');</script>

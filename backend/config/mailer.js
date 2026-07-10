@@ -11,7 +11,8 @@ const transporter = nodemailer.createTransport({
 });
 
 async function sendVerificationEmail(email, token) {
-  const verifyUrl = `http://localhost:3000/api/auth/verify/${token}`;
+  const baseUrl = process.env.BASE_URL || 'http://localhost:3000';
+  const verifyUrl = `${baseUrl}/api/auth/verify/${token}`;
   try {
     await transporter.sendMail({
       from: process.env.SMTP_FROM || '"LockeR" <noreply@locker.app>',

@@ -122,7 +122,7 @@ router.post('/:grupo_id/trigger', async (req, res) => {
     );
 
     await pool.query(
-      'DELETE FROM historial_eventos WHERE grupo_id = ? AND id NOT IN (SELECT id FROM (SELECT id FROM historial_eventos WHERE grupo_id = ? ORDER BY created_at DESC LIMIT 6) AS t)',
+      'DELETE FROM historial_eventos WHERE grupo_id = ? AND id NOT IN (SELECT id FROM (SELECT id FROM historial_eventos WHERE grupo_id = ? ORDER BY created_at DESC LIMIT 5) AS t)',
       [req.params.grupo_id, req.params.grupo_id]
     );
 
@@ -146,7 +146,7 @@ router.get('/historial/:grupo_id', async (req, res) => {
     const [grupo] = await pool.query('SELECT id FROM grupos WHERE id = ? AND user_id = ?', [req.params.grupo_id, req.user.id]);
     if (grupo.length === 0) return res.status(404).json({ error: 'Grupo no encontrado' });
     const [rows] = await pool.query(
-      'SELECT * FROM historial_eventos WHERE grupo_id = ? ORDER BY created_at DESC LIMIT 6',
+      'SELECT * FROM historial_eventos WHERE grupo_id = ? ORDER BY created_at DESC LIMIT 5',
       [req.params.grupo_id]
     );
     res.json(rows);
