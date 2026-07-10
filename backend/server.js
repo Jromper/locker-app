@@ -202,9 +202,12 @@ app.get('/api/timer/status', authenticateToken, async (req, res) => {
 let botProcess = null;
 let lavalinkProcess = null;
 
-const JAVA_PATH = 'C:\\Program Files\\Eclipse Adoptium\\jdk-17.0.19.10-hotspot\\bin\\java.exe';
-const BOT_PATH = 'C:\\Users\\jromp\\Desktop\\LockeR\\bot';
-const LAVALINK_DIR = 'C:\\Users\\jromp\\Desktop\\LockeR\\bot\\lavalink';
+const IS_WIN = process.platform === 'win32';
+const JAVA_PATH = IS_WIN
+  ? 'C:\\Program Files\\Eclipse Adoptium\\jdk-17.0.19.10-hotspot\\bin\\java.exe'
+  : 'java';
+const BOT_PATH = path.join(__dirname, '..', 'bot');
+const LAVALINK_DIR = path.join(BOT_PATH, 'lavalink');
 
 function puertoDisponible(port, host) {
   return new Promise(r => {
@@ -227,6 +230,7 @@ app.get('/api/bot/estado', authenticateToken, async (req, res) => {
 
 async function levantarMySQL() {
   if (await puertoDisponible(3306, '127.0.0.1')) return;
+  if (!IS_WIN) return;
   try {
     const mysqld = 'C:\\xampp\\mysql\\bin\\mysqld.exe';
     if (require('fs').existsSync(mysqld)) {
@@ -260,7 +264,7 @@ app.post('/api/bot/toggle', authenticateToken, requireAdmin, async (req, res) =>
           await new Promise(r => setTimeout(r, 2000));
         }
       }
-      botProcess = spawn('C:\\nodejs\\node-v20.18.3-win-x64\\node.exe', ['C:\\Users\\jromp\\Desktop\\LockeR\\bot\\bot.js'], {
+      botProcess = spawn(IS_WIN ? 'C:\\nodejs\\node-v20.18.3-win-x64\\node.exe' : 'node', [path.join(BOT_PATH, 'bot.js')], {
         cwd: BOT_PATH, detached: false, stdio: 'ignore'
       });
       botProcess.on('exit', () => { botProcess = null; });
