@@ -1,3 +1,4 @@
+require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
 const { Client, GatewayIntentBits, EmbedBuilder } = require('discord.js');
 const { LavalinkManager } = require('lavalink-client');
 const axios = require('axios');
@@ -9,6 +10,10 @@ const tts = new EdgeTTS({
 });
 const path = require('path');
 const fs = require('fs');
+const IS_WIN = process.platform === 'win32';
+const FFMPEG = IS_WIN
+  ? '"C:\\ffmpeg\\ffmpeg-master-latest-win64-gpl\\bin\\ffmpeg"'
+  : 'ffmpeg';
 const { execSync } = require('child_process');
 const mysql = require('mysql2/promise');
 
@@ -82,7 +87,7 @@ async function generarAudio(texto, pausa = false) {
   const tmpFiles = [];
 
   try {
-    execSync(`"C:\\ffmpeg\\ffmpeg-master-latest-win64-gpl\\bin\\ffmpeg" -y -f lavfi -i anullsrc=r=44100:cl=mono -t 0.5 "${silFile}"`, { timeout: 5000 });
+    execSync(`${FFMPEG} -y -f lavfi -i anullsrc=r=44100:cl=mono -t 0.5 "${silFile}"`, { timeout: 5000 });
 
     let listContent = '';
     for (let i = 0; i < partes.length; i++) {
@@ -96,7 +101,7 @@ async function generarAudio(texto, pausa = false) {
     const listPath = path.join(base, `l_${ts}.txt`);
     fs.writeFileSync(listPath, listContent);
     tmpFiles.push(listPath);
-    execSync(`"C:\\ffmpeg\\ffmpeg-master-latest-win64-gpl\\bin\\ffmpeg" -y -f concat -safe 0 -i "${listPath}" -c copy "${outPath}"`, { timeout: 10000 });
+    execSync(`${FFMPEG} -y -f concat -safe 0 -i "${listPath}" -c copy "${outPath}"`, { timeout: 10000 });
     for (const a of [...tmpFiles, silFile]) try { fs.unlinkSync(a); } catch {}
     return { url: `http://localhost:3000/audio/${outName}`, filename: outName };
   } catch (e) {
